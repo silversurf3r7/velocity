@@ -1,0 +1,68 @@
+/* ==========================================================
+   Velocity Design System — Typography Tokens
+   Substitutions: Lora → Tiempos Text, DM Sans → Söhne,
+   JetBrains Mono → Söhne Mono.
+   ========================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap');
+
+:root {
+  /* ——— Font Families ——— */
+  --font-display: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-body:    'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono:    'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+
+  /* ——— Font Sizes (fluid, rem-based) ——— */
+  --text-2xs: 0.625rem;   /*  10px */
+  --text-xs:  0.6875rem;  /*  11px */
+  --text-sm:  0.8125rem;  /*  13px */
+  --text-base:0.9375rem;  /*  15px */
+  --text-md:  1rem;       /*  16px */
+  --text-lg:  1.125rem;   /*  18px */
+  --text-xl:  1.25rem;    /*  20px */
+  --text-2xl: 1.5rem;     /*  24px */
+  --text-3xl: 1.875rem;   /*  30px */
+  --text-4xl: 2.25rem;    /*  36px */
+  --text-5xl: 3rem;       /*  48px */
+  --text-6xl: 3.75rem;    /*  60px */
+
+  /* ——— Line Heights ——— */
+  --leading-none:    1;
+  --leading-tight:   1.2;
+  --leading-snug:    1.35;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.65;
+  --leading-loose:   1.8;
+
+  /* ——— Font Weights ——— */
+  --weight-light:    300;
+  --weight-regular:  400;
+  --weight-medium:   500;
+  --weight-semibold: 600;
+  --weight-bold:     700;
+
+  /* ——— Letter Spacing ——— */
+  --tracking-tight:  -0.025em;
+  --tracking-snug:   -0.01em;
+  --tracking-normal:  0em;
+  --tracking-wide:    0.03em;
+  --tracking-wider:   0.07em;
+  --tracking-caps:    0.08em;
+
+  /* ——— Semantic Type Roles ——— */
+  --font-heading: var(--font-display);
+  --font-ui:      var(--font-body);
+  --font-reading: var(--font-body);
+  --font-code:    var(--font-mono);
+
+  --text-heading-xl: var(--weight-semibold) var(--text-4xl)/var(--leading-tight) var(--font-display);
+  --text-heading-lg: var(--weight-semibold) var(--text-3xl)/var(--leading-tight) var(--font-display);
+  --text-heading-md: var(--weight-semibold) var(--text-2xl)/var(--leading-snug) var(--font-display);
+  --text-heading-sm: var(--weight-semibold) var(--text-xl)/var(--leading-snug)  var(--font-body);
+  --text-body-lg:    var(--weight-regular)  var(--text-lg)/var(--leading-relaxed) var(--font-body);
+  --text-body:       var(--weight-regular)  var(--text-base)/var(--leading-relaxed) var(--font-body);
+  --text-body-sm:    var(--weight-regular)  var(--text-sm)/var(--leading-normal)  var(--font-body);
+  --text-label:      var(--weight-medium)   var(--text-sm)/var(--leading-none)    var(--font-body);
+  --text-caption:    var(--weight-regular)  var(--text-xs)/var(--leading-normal)  var(--font-body);
+  --text-code:       var(--weight-regular)  var(--text-sm)/var(--leading-relaxed) var(--font-mono);
+}

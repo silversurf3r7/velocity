@@ -1,0 +1,53 @@
+/* ==========================================================
+   Velocity Design System — Shadow & Elevation Tokens
+   Warm-tinted shadows (stone undertone, not pure black).
+   ========================================================== */
+
+:root {
+  /* ——— Scale ——— */
+  --shadow-none: none;
+
+  --shadow-xs:
+    0 1px 2px  rgba(28, 24, 21, 0.05);
+
+  --shadow-sm:
+    0 1px 3px  rgba(28, 24, 21, 0.07),
+    0 1px 2px  rgba(28, 24, 21, 0.04);
+
+  --shadow-md:
+    0 4px 8px  rgba(28, 24, 21, 0.08),
+    0 1px 3px  rgba(28, 24, 21, 0.05);
+
+  --shadow-lg:
+    0 8px 24px rgba(28, 24, 21, 0.10),
+    0 2px 6px  rgba(28, 24, 21, 0.05);
+
+  --shadow-xl:
+    0 16px 48px rgba(28, 24, 21, 0.12),
+    0 4px  12px rgba(28, 24, 21, 0.06);
+
+  --shadow-2xl:
+    0 24px 64px rgba(28, 24, 21, 0.16),
+    0 8px  20px rgba(28, 24, 21, 0.08);
+
+  /* ——— Semantic ——— */
+  --shadow-card:     var(--shadow-sm);
+  --shadow-card-hover: var(--shadow-md);
+  --shadow-modal:    var(--shadow-2xl);
+  --shadow-popover:  var(--shadow-lg);
+  --shadow-tooltip:  var(--shadow-md);
+  --shadow-button:   var(--shadow-xs);
+
+  /* Composer lifts off the bottom with an upward shadow + top border */
+  --shadow-composer:
+    0 -1px 0 var(--color-border),
+    0 -4px 16px rgba(28, 24, 21, 0.06);
+
+  /* Inner shadows */
+  --shadow-inset-xs: inset 0 1px 2px rgba(28, 24, 21, 0.06);
+  --shadow-inset-sm: inset 0 2px 4px rgba(28, 24, 21, 0.08);
+
+  /* Focus ring */
+  --ring-focus:  0 0 0 3px rgba(217, 119, 87, 0.25);
+  --ring-focus-error: 0 0 0 3px rgba(193, 67, 42, 0.20);
+}

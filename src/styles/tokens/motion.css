@@ -1,0 +1,53 @@
+/* ==========================================================
+   Velocity Design System — Motion & Animation Tokens
+   Favors subtle spring-feel easing; never decorative loops.
+   ========================================================== */
+
+:root {
+  /* ——— Durations ——— */
+  --duration-instant:  0ms;   /* @kind other */
+  --duration-fast:    100ms;  /* @kind other */
+  --duration-normal:  200ms;  /* @kind other */
+  --duration-slow:    350ms;  /* @kind other */
+  --duration-slower:  500ms;  /* @kind other */
+  --duration-crawl:   800ms;  /* @kind other */
+
+  /* ——— Easing Curves ——— */
+  --ease-default:  cubic-bezier(0.20, 0, 0, 1);       /* @kind other */
+  --ease-in:       cubic-bezier(0.40, 0, 1, 1);        /* @kind other */
+  --ease-out:      cubic-bezier(0, 0, 0.20, 1);         /* @kind other */
+  --ease-inout:    cubic-bezier(0.40, 0, 0.20, 1);      /* @kind other */
+  --ease-spring:   cubic-bezier(0.34, 1.56, 0.64, 1);  /* @kind other */
+  --ease-snap:     cubic-bezier(0.10, 0.82, 0.25, 1);  /* @kind other */
+
+  /* ——— Shorthand Transitions ——— */
+  --transition-colors:    color 100ms ease, background 100ms ease, border-color 100ms ease; /* @kind other */
+  --transition-shadow:    box-shadow 200ms ease;   /* @kind other */
+  --transition-transform: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1); /* @kind other */
+  --transition-opacity:   opacity 200ms ease;      /* @kind other */
+  --transition-all:       all 200ms ease;          /* @kind other */
+
+  /* ——— Interaction States ——— */
+  --press-scale: 0.97;           /* @kind other */
+  --hover-lift:  translateY(-1px); /* @kind other */
+}
+
+/* ——— Global keyframes needed system-wide ——— */
+@keyframes vcb-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes vcb-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+@keyframes vcb-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+@keyframes vcb-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}

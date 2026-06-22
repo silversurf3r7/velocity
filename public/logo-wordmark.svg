@@ -1,0 +1,7 @@
+<svg width="172" height="40" viewBox="0 0 172 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  
+  <rect width="40" height="40" rx="10" fill="#D97757"></rect>
+  <path d="M12.5 13L19.5 27.5L26.5 13" stroke="white" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"></path>
+  
+  <text x="52" y="27" font-family="Georgia, serif" font-size="20" font-weight="500" letter-spacing="-0.3" fill="#1C1815">Velocity</text>
+</svg>

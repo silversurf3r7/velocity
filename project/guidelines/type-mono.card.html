@@ -1,0 +1,26 @@
+<!-- @dsCard group="Type" viewport="700x200" name="Mono — JetBrains Mono" subtitle="Code, tokens, technical content" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 20px 24px; background: var(--color-code-bg); color: var(--color-code-text); font-family: var(--font-mono); }
+    pre  { margin: 0; font-size: var(--text-sm); line-height: var(--leading-relaxed); }
+    .kw  { color: #D97757; }
+    .fn  { color: #8BBADF; }
+    .str { color: #A5C889; }
+    .cmt { color: #6B6259; }
+    .meta { font-size: 10px; color: var(--color-neutral-500); margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <pre><span class="kw">async function</span> <span class="fn">streamResponse</span>(prompt: string) {
+  <span class="kw">const</span> stream = <span class="kw">await</span> velocity.<span class="fn">chat</span>({ model: <span class="str">'velocity-3.5'</span>, prompt });
+  <span class="cmt">// Stream tokens as they arrive</span>
+  <span class="kw">for await</span> (<span class="kw">const</span> chunk <span class="kw">of</span> stream) process.stdout.<span class="fn">write</span>(chunk.text);
+}</pre>
+  <div class="meta">JetBrains Mono (subst. Söhne Mono) · code blocks, CLI output, tokens · --font-mono</div>
+</body>
+</html>

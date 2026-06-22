@@ -1,0 +1,25 @@
+<!-- @dsCard group="Spacing" viewport="700x180" name="Shadows" subtitle="Warm-tinted elevation system — xs through 2xl + focus ring" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: var(--color-neutral-100); font-family: var(--font-body); }
+    .row { display: flex; gap: 14px; align-items: flex-end; }
+    .card { background: var(--color-surface); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px; flex: 1; }
+    .lbl { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-tertiary); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <div class="card" style="box-shadow:var(--shadow-xs);   height:80px"><div class="lbl">xs</div></div>
+    <div class="card" style="box-shadow:var(--shadow-sm);   height:86px"><div class="lbl">sm</div></div>
+    <div class="card" style="box-shadow:var(--shadow-md);   height:92px"><div class="lbl">md</div></div>
+    <div class="card" style="box-shadow:var(--shadow-lg);   height:100px"><div class="lbl">lg</div></div>
+    <div class="card" style="box-shadow:var(--shadow-xl);   height:108px"><div class="lbl">xl</div></div>
+    <div class="card" style="box-shadow:var(--ring-focus);  height:86px; border:1px solid var(--color-brand-400)"><div class="lbl">focus ring</div></div>
+  </div>
+</body>
+</html>

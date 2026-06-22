@@ -1,0 +1,27 @@
+<!-- @dsCard group="Type" viewport="700x340" name="Type Scale" subtitle="Full size ramp from --text-xs to --text-5xl" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 16px 24px; background: var(--color-bg); font-family: var(--font-body); color: var(--color-text-primary); }
+    .row  { display: flex; align-items: baseline; gap: 16px; padding: 4px 0; border-bottom: 1px solid var(--color-border-subtle); }
+    .row:last-child { border-bottom: none; }
+    .sample { flex: 1; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .info { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-tertiary); flex-shrink: 0; width: 160px; text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="row"><div class="sample" style="font-size:var(--text-5xl);font-weight:600;letter-spacing:-0.03em">The quick fox</div><div class="info">5xl · 48px · 600</div></div>
+  <div class="row"><div class="sample" style="font-size:var(--text-4xl);font-weight:600;letter-spacing:-0.02em">The quick fox</div><div class="info">4xl · 36px · 600</div></div>
+  <div class="row"><div class="sample" style="font-size:var(--text-3xl);font-weight:600">The quick fox</div><div class="info">3xl · 30px · 600</div></div>
+  <div class="row"><div class="sample" style="font-size:var(--text-2xl);font-weight:500">The quick fox</div><div class="info">2xl · 24px · 500</div></div>
+  <div class="row"><div class="sample" style="font-size:var(--text-xl);font-weight:500">The quick brown fox</div><div class="info">xl · 20px · 500</div></div>
+  <div class="row"><div class="sample" style="font-size:var(--text-lg)">The quick brown fox jumps</div><div class="info">lg · 18px · 400</div></div>
+  <div class="row"><div class="sample" style="font-size:var(--text-base)">The quick brown fox jumps over</div><div class="info">base · 15px · 400</div></div>
+  <div class="row"><div class="sample" style="font-size:var(--text-sm)">The quick brown fox jumps over the lazy dog</div><div class="info">sm · 13px · 400</div></div>
+  <div class="row"><div class="sample" style="font-size:var(--text-xs);color:var(--color-text-tertiary)">Caption — supplementary info and meta labels</div><div class="info">xs · 11px · 400</div></div>
+</body>
+</html>

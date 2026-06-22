@@ -1,0 +1,55 @@
+<!-- @dsCard group="Colors" viewport="700x170" name="Semantic" subtitle="Status colors — success, error, warning, info" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 20px 24px; background: var(--color-bg); font-family: var(--font-body); }
+    .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .item { display: flex; flex-direction: column; gap: 6px; }
+    .pair { display: flex; gap: 4px; height: 56px; border-radius: 8px; overflow: hidden; }
+    .bg  { flex: 3; }
+    .fg  { flex: 1; }
+    .name { font-size: 11px; font-weight: 500; color: var(--color-text-primary); }
+    .token { font-size: 10px; color: var(--color-text-tertiary); font-family: var(--font-mono); }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <div class="item">
+      <div class="pair">
+        <div class="bg" style="background:var(--color-success-bg)"></div>
+        <div class="fg" style="background:var(--color-success)"></div>
+      </div>
+      <div class="name">Success</div>
+      <div class="token">--color-success</div>
+    </div>
+    <div class="item">
+      <div class="pair">
+        <div class="bg" style="background:var(--color-error-bg)"></div>
+        <div class="fg" style="background:var(--color-error)"></div>
+      </div>
+      <div class="name">Error</div>
+      <div class="token">--color-error</div>
+    </div>
+    <div class="item">
+      <div class="pair">
+        <div class="bg" style="background:var(--color-warning-bg)"></div>
+        <div class="fg" style="background:var(--color-warning)"></div>
+      </div>
+      <div class="name">Warning</div>
+      <div class="token">--color-warning</div>
+    </div>
+    <div class="item">
+      <div class="pair">
+        <div class="bg" style="background:var(--color-info-bg)"></div>
+        <div class="fg" style="background:var(--color-info)"></div>
+      </div>
+      <div class="name">Info</div>
+      <div class="token">--color-info</div>
+    </div>
+  </div>
+</body>
+</html>

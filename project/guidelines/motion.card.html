@@ -1,0 +1,38 @@
+<!-- @dsCard group="Spacing" viewport="700x180" name="Motion" subtitle="Duration ramp + spring/snap easing curves" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 20px 24px; background: var(--color-bg); font-family: var(--font-body); overflow: hidden; }
+    .grid { display: grid; grid-template-columns: repeat(6,1fr); gap: 10px; }
+    .item { display:flex; flex-direction:column; align-items:center; gap:8px; }
+    .dot  { width:32px; height:32px; background:var(--color-brand-500); border-radius:50%; }
+    .lbl  { font-size:10px; font-family:var(--font-mono); color:var(--color-text-tertiary); text-align:center; }
+
+    @keyframes ping-fast    { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.35);opacity:.5} }
+    @keyframes ping-normal  { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.35);opacity:.5} }
+    @keyframes ping-slow    { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.35);opacity:.5} }
+    @keyframes ping-slower  { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.35);opacity:.5} }
+
+    .d-fast   { animation: ping-fast   var(--duration-fast)   var(--ease-spring) infinite; }
+    .d-normal { animation: ping-normal var(--duration-normal) var(--ease-spring) infinite; }
+    .d-slow   { animation: ping-slow   var(--duration-slow)   var(--ease-spring) infinite; }
+    .d-slower { animation: ping-slower var(--duration-slower) var(--ease-spring) infinite; }
+    .d-spring { animation: ping-normal var(--duration-slow)   var(--ease-spring) infinite; }
+    .d-snap   { animation: ping-normal var(--duration-slow)   var(--ease-snap)   infinite; }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <div class="item"><div class="dot d-fast"></div><div class="lbl">fast<br>100ms</div></div>
+    <div class="item"><div class="dot d-normal"></div><div class="lbl">normal<br>200ms</div></div>
+    <div class="item"><div class="dot d-slow"></div><div class="lbl">slow<br>350ms</div></div>
+    <div class="item"><div class="dot d-slower"></div><div class="lbl">slower<br>500ms</div></div>
+    <div class="item"><div class="dot d-spring"></div><div class="lbl">spring<br>ease</div></div>
+    <div class="item"><div class="dot d-snap"></div><div class="lbl">snap<br>ease</div></div>
+  </div>
+</body>
+</html>

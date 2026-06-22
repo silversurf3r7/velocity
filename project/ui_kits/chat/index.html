@@ -1,0 +1,393 @@
+<!-- @dsCard group="Chat" viewport="1280x800" name="Chat Interface" subtitle="Full conversation UI — sidebar, messages, composer" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Velocity — Chat</title>
+  <link rel="stylesheet" href="../../styles.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body { font-family: var(--font-body); background: var(--color-bg); color: var(--color-text-primary); }
+    textarea { resize: none; outline: none; border: none; }
+    textarea::placeholder { color: var(--color-text-tertiary); }
+    button { font-family: var(--font-body); }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--color-neutral-300); border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body>
+  <div id="root" style="height:100%"></div>
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useCallback } = React;
+
+    /* ─── Constants ──────────────────────────────────────── */
+    const SIDEBAR_W = 260;
+    const MODELS = [
+      { id: 'v35s', name: 'Velocity 3.5 Sonnet', desc: 'Our most intelligent model' },
+      { id: 'v35h', name: 'Velocity 3.5 Haiku',  desc: 'Fast and compact' },
+      { id: 'v3o',  name: 'Velocity 3 Opus',     desc: 'Most capable for complex tasks' },
+    ];
+    const SAMPLE_CONVOS = [
+      { id:'c1', title:'What is quantum computing?', ts: Date.now()-25*60*1000,
+        messages:[
+          { id:'u1', role:'user',      content:'What is quantum computing and how does it differ from classical computing?' },
+          { id:'a1', role:'assistant', content:'Quantum computing is a fundamentally different approach to computation that harnesses quantum mechanical phenomena like **superposition** and **entanglement** to process information in parallel.\n\n**Classical computers** store data as bits — either 0 or 1. **Quantum computers** use qubits, which can exist in a superposition of both states simultaneously until measured, enabling exponential parallelism for certain problems.\n\nKey application areas:\n\n- **Cryptography** — factoring large numbers (Shor\'s algorithm)\n- **Optimization** — logistics, drug discovery, financial modeling\n- **Simulation** — accurately modeling molecular interactions\n\nThe core challenge is *decoherence*: qubits are extremely fragile, and any environmental interaction collapses their quantum state. Stable error correction at scale is the central open engineering problem.' },
+          { id:'u2', role:'user',      content:'Which companies are making the most progress?' },
+          { id:'a2', role:'assistant', content:'**IBM** is the most accessible entry point — their IBM Quantum platform offers cloud access to real hardware, now with 1,000+ qubit processors. They publish a yearly roadmap and lead in research accessibility.\n\n**Google** achieved their "quantum supremacy" milestone in 2019 with Sycamore. Their 2023 Willow chip demonstrated error correction that actually *improves* as qubits scale — a meaningful milestone.\n\n**IonQ** and **Quantinuum** focus on trapped-ion technology, offering higher qubit fidelity (though fewer total qubits) than superconducting approaches.\n\n**Microsoft** is pursuing topological qubits — a fundamentally different architecture that could be more stable, but it remains further from commercialization.\n\nFor applied use cases today, IBM and IonQ are the most practical entry points.' },
+        ]},
+      { id:'c2', title:'Poem about the ocean at dawn', ts: Date.now()-3*60*60*1000,
+        messages:[
+          { id:'u3', role:'user',      content:'Write me a short poem about the ocean at dawn.' },
+          { id:'a3', role:'assistant', content:'**First Light on Water**\n\nBefore the sun commits to rising,\nthe sea holds its breath —\ngray silk trembling at the hem\nof something not yet born.\n\nA cormorant cuts the mist\nwith absolute conviction,\nleaving nothing behind\nbut a small wound of water.\n\nThen color comes.\nNot slowly, not all at once,\nbut the way a word arrives\nwhen you\'d stopped looking for it.\n\nThe ocean doesn\'t wonder\nwhat it is at dawn.\nIt simply becomes\nwhat it always was.' },
+        ]},
+      { id:'c3', title:'React useEffect patterns', ts: Date.now()-48*60*60*1000,
+        messages:[
+          { id:'u4', role:'user',      content:'What are the most important useEffect patterns I should know in React?' },
+          { id:'a4', role:'assistant', content:'The four patterns that matter most:\n\n**1. Mount once (empty deps)**\n```\nuseEffect(() => {\n  fetchData();\n}, []); // Runs on mount only\n```\n\n**2. React to specific deps**\n```\nuseEffect(() => {\n  document.title = `${count} messages`;\n}, [count]); // Runs when count changes\n```\n\n**3. Cleanup on unmount**\n```\nuseEffect(() => {\n  const sub = socket.subscribe(channel);\n  return () => sub.unsubscribe();\n}, [channel]);\n```\n\n**4. Safe async effects**\n```\nuseEffect(() => {\n  let cancelled = false;\n  async function load() {\n    const data = await fetchUser(id);\n    if (!cancelled) setUser(data);\n  }\n  load();\n  return () => { cancelled = true; };\n}, [id]);\n```\n\nThe most common mistake is skipping cleanup — it causes memory leaks and stale state. Always return a cleanup function when subscribing to anything.' },
+        ]},
+    ];
+
+    /* ─── Canned responses ───────────────────────────────── */
+    function getAIResponse(msg) {
+      const m = msg.toLowerCase();
+      if (m.includes('quantum'))
+        return 'Quantum computing harnesses **superposition** and **entanglement** so qubits can represent 0 and 1 *simultaneously* — enabling exponential parallelism for the right problems.\n\nPractical breakthroughs are emerging in cryptography, optimization, and molecular simulation. The central challenge remains building stable error correction at scale.';
+      if (m.includes('hello')||m.includes('hi ')||m.includes('hey'))
+        return `Hello! I\'m Velocity, your AI assistant.\n\nI can help with writing, analysis, coding, research, brainstorming, and more. What would you like to work on?`;
+      if (m.includes('poem')||m.includes('write a')||m.includes('story'))
+        return '**On Request**\n\nWords arrive not when summoned\nbut when the room goes quiet\nand you remember\nyou forgot to listen.\n\nI can adjust the tone, length, or subject — what direction would you like to take it?';
+      if (m.includes('code')||m.includes('function')||m.includes('javascript')||m.includes('python'))
+        return 'Here\'s a clean starting point:\n\n```\nasync function process(input) {\n  if (!input?.trim()) throw new Error(\'Input required\');\n  const result = await transform(input);\n  return { success: true, data: result };\n}\n```\n\nThis handles the happy path and surface-level validation. Want me to add retry logic, TypeScript types, or error handling?';
+      if (m.includes('design')||m.includes('ui')||m.includes('ux'))
+        return 'Good design starts with one constraint: **clarity over cleverness**.\n\nThe hierarchy that matters:\n\n1. **Does it communicate?** — If the user has to think, you\'ve already lost.\n2. **Does it feel right?** — Motion, weight, and density communicate before content does.\n3. **Is it systematic?** — One-offs are debt; tokens and components pay dividends.\n\nWhat are you designing? I can give more targeted feedback with context.';
+      return `That\'s worth thinking through carefully.\n\n**The short answer** is that it depends on the constraints you\'re working with — but here\'s a useful frame:\n\n1. Start with the outcome you actually want, not the problem as stated\n2. Find the simplest version that would be good enough\n3. Address only the failure modes that are likely\n\nWould you like me to apply this to your specific situation?`;
+    }
+
+    /* ─── Inline markdown parser ─────────────────────────── */
+    function parseInline(text) {
+      const segs = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
+      return segs.map((s,i) => {
+        if (/^\*\*(.+)\*\*$/.test(s)) return <strong key={i}>{s.slice(2,-2)}</strong>;
+        if (/^\*(.+)\*$/.test(s))     return <em key={i}>{s.slice(1,-1)}</em>;
+        if (/^`(.+)`$/.test(s))       return <code key={i} style={{background:'rgba(0,0,0,0.07)',padding:'1px 5px',borderRadius:3,fontFamily:'var(--font-mono)',fontSize:'0.88em'}}>{s.slice(1,-1)}</code>;
+        return s;
+      });
+    }
+    function Markdown({ text }) {
+      const blocks = (text||'').split(/\n\n+/);
+      return <div style={{lineHeight:'var(--leading-relaxed)',fontSize:'var(--text-base)'}}>
+        {blocks.map((b,i) => {
+          if (b.startsWith('```')) {
+            const lines = b.split('\n');
+            const code = lines.slice(1, lines[lines.length-1]==='```' ? -1 : undefined).join('\n');
+            return <pre key={i} style={{background:'var(--color-code-bg)',color:'var(--color-code-text)',padding:'14px 18px',borderRadius:'var(--radius-code)',fontSize:'var(--text-sm)',fontFamily:'var(--font-mono)',overflowX:'auto',margin:'10px 0',lineHeight:1.6}}><code>{code}</code></pre>;
+          }
+          if (b.startsWith('## ')) return <h3 key={i} style={{fontSize:'var(--text-xl)',fontWeight:'var(--weight-semibold)',margin:'14px 0 6px'}}>{parseInline(b.slice(3))}</h3>;
+          if (/^[-•]\s/.test(b)) {
+            const items = b.split('\n').filter(l=>/^[-•]\s/.test(l)).map(l=>l.replace(/^[-•]\s/,''));
+            return <ul key={i} style={{margin:'6px 0 10px',paddingLeft:22,display:'flex',flexDirection:'column',gap:3}}>{items.map((it,j)=><li key={j}>{parseInline(it)}</li>)}</ul>;
+          }
+          if (/^\d+\./.test(b)) {
+            const items = b.split('\n').filter(l=>/^\d+\./.test(l)).map(l=>l.replace(/^\d+\.\s*/,''));
+            return <ol key={i} style={{margin:'6px 0 10px',paddingLeft:22,display:'flex',flexDirection:'column',gap:3}}>{items.map((it,j)=><li key={j}>{parseInline(it)}</li>)}</ol>;
+          }
+          const lines = b.split('\n');
+          return <p key={i} style={{margin:'0 0 10px'}}>{lines.map((l,j)=>[j>0&&<br key={`br${j}`}/>,parseInline(l)])}</p>;
+        })}
+      </div>;
+    }
+
+    /* ─── Logo mark ──────────────────────────────────────── */
+    function LogoMark({ size=32 }) {
+      return <svg width={size} height={size} viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="10" fill="#D97757"/>
+        <path d="M12.5 13L19.5 27.5L26.5 13" stroke="white" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round"/>
+      </svg>;
+    }
+    function AIAvatar({ size=28 }) {
+      return <div style={{width:size,height:size,borderRadius:6,background:'var(--color-brand-500)',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
+        <svg width={Math.round(size*.5)} height={Math.round(size*.5)} viewBox="0 0 24 24" fill="none">
+          <path d="M5 7L12 19L19 7" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </div>;
+    }
+
+    /* ─── Helpers ────────────────────────────────────────── */
+    function groupConvos(arr) {
+      const g = { Today:[], Yesterday:[], 'Last 7 days':[], Older:[] };
+      const now = Date.now();
+      arr.forEach(c => {
+        const d = (now - c.ts) / 86400000;
+        if (d < 1) g.Today.push(c);
+        else if (d < 2) g.Yesterday.push(c);
+        else if (d < 7) g['Last 7 days'].push(c);
+        else g.Older.push(c);
+      });
+      return g;
+    }
+
+    /* ─── Message ────────────────────────────────────────── */
+    function Message({ msg, streaming }) {
+      if (msg.role === 'user') return (
+        <div style={{display:'flex',justifyContent:'flex-end',marginBottom:22}}>
+          <div style={{background:'var(--color-bg-sidebar)',borderRadius:'var(--radius-message-user)',padding:'12px 18px',maxWidth:'72%',fontSize:'var(--text-base)',lineHeight:'var(--leading-relaxed)',color:'var(--color-text-primary)',wordBreak:'break-word'}}>
+            {msg.content}
+          </div>
+        </div>
+      );
+      return (
+        <div style={{display:'flex',gap:14,marginBottom:26}}>
+          <AIAvatar size={28}/>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-semibold)',color:'var(--color-text-primary)',marginBottom:8}}>Velocity</div>
+            {streaming
+              ? <div style={{lineHeight:'var(--leading-relaxed)',fontSize:'var(--text-base)'}}>
+                  {msg.content}
+                  <span style={{display:'inline-block',width:2,height:'1em',background:'var(--color-text-primary)',animation:'vcb-blink 1s step-end infinite',verticalAlign:'text-bottom',marginLeft:1}}/>
+                </div>
+              : <Markdown text={msg.content}/>
+            }
+            {!streaming && msg.content && (
+              <div style={{display:'flex',gap:2,marginTop:10,opacity:.45}}>
+                {[
+                  <><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></>,
+                  <><path d="M10 15V9a3 3 0 0 1 3-3l4 9v11H5.72a2 2 0 0 1-2-1.7l-1.38-9a2 2 0 0 1 2-2.3H10z"/><path d="M17 22h3a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-3"/></>,
+                  <><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></>,
+                ].map((p,k) => (
+                  <button key={k} style={{width:28,height:28,borderRadius:6,border:'none',background:'transparent',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--color-text-secondary)'}}
+                    onMouseEnter={e=>{e.currentTarget.style.background='var(--color-bg-sidebar)';e.currentTarget.style.opacity='1';}}
+                    onMouseLeave={e=>{e.currentTarget.style.background='transparent';e.currentTarget.style.opacity='';}}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{p}</svg>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    /* ─── Sidebar ────────────────────────────────────────── */
+    function Sidebar({ convos, activeId, onSelect, onNew }) {
+      const [hov, setHov] = useState(null);
+      const groups = groupConvos(convos);
+      return (
+        <div style={{width:SIDEBAR_W,background:'var(--color-bg-sidebar)',display:'flex',flexDirection:'column',height:'100%',flexShrink:0,borderRight:'1px solid var(--color-border)'}}>
+          <div style={{padding:'16px 16px 8px',display:'flex',alignItems:'center',gap:10}}>
+            <LogoMark size={30}/>
+            <span style={{fontFamily:'var(--font-display)',fontSize:'var(--text-lg)',fontWeight:'var(--weight-medium)',letterSpacing:'-0.02em',color:'var(--color-text-primary)'}}>Velocity</span>
+          </div>
+          <div style={{padding:'6px 12px 10px'}}>
+            <button onClick={onNew}
+              style={{width:'100%',display:'flex',alignItems:'center',gap:8,padding:'8px 12px',background:'transparent',border:'1px solid var(--color-border)',borderRadius:'var(--radius-button)',cursor:'pointer',fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--color-text-primary)',transition:'background 120ms'}}
+              onMouseEnter={e=>e.currentTarget.style.background='rgba(0,0,0,0.04)'}
+              onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              New conversation
+            </button>
+          </div>
+          <div style={{flex:1,overflowY:'auto',padding:'0 8px'}}>
+            {Object.entries(groups).filter(([,v])=>v.length).map(([label,items])=>(
+              <div key={label} style={{marginBottom:10}}>
+                <div style={{fontSize:10,fontWeight:'var(--weight-medium)',color:'var(--color-text-tertiary)',letterSpacing:'0.07em',textTransform:'uppercase',padding:'8px 8px 4px'}}>{label}</div>
+                {items.map(c=>{
+                  const active = c.id===activeId;
+                  return <button key={c.id} onClick={()=>onSelect(c.id)}
+                    style={{width:'100%',textAlign:'left',padding:'7px 10px',borderRadius:'var(--radius-md)',border:'none',background:active?'var(--color-interactive-subtle)':hov===c.id?'rgba(0,0,0,0.04)':'transparent',cursor:'pointer',transition:'background 100ms'}}
+                    onMouseEnter={()=>setHov(c.id)} onMouseLeave={()=>setHov(null)}>
+                    <div style={{fontSize:'var(--text-sm)',fontWeight:active?'var(--weight-medium)':'var(--weight-regular)',color:active?'var(--color-brand-600)':'var(--color-text-primary)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{c.title}</div>
+                  </button>;
+                })}
+              </div>
+            ))}
+          </div>
+          <div style={{padding:'12px 14px',borderTop:'1px solid var(--color-border)',display:'flex',alignItems:'center',gap:10}}>
+            <div style={{width:30,height:30,borderRadius:'50%',background:'var(--color-brand-100)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:11,fontWeight:'var(--weight-semibold)',color:'var(--color-brand-700)',flexShrink:0}}>SC</div>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--color-text-primary)',whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>Sarah Chen</div>
+              <div style={{fontSize:'var(--text-xs)',color:'var(--color-text-tertiary)'}}>Free plan</div>
+            </div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{color:'var(--color-text-tertiary)',flexShrink:0,cursor:'pointer'}}>
+              <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+            </svg>
+          </div>
+        </div>
+      );
+    }
+
+    /* ─── Model selector ─────────────────────────────────── */
+    function ModelSelector({ model, onSelect }) {
+      const [open, setOpen] = useState(false);
+      const ref = useRef(null);
+      useEffect(()=>{ const h=e=>{ if(ref.current&&!ref.current.contains(e.target)) setOpen(false); }; document.addEventListener('mousedown',h); return ()=>document.removeEventListener('mousedown',h); },[]);
+      return (
+        <div ref={ref} style={{position:'relative'}}>
+          <button onClick={()=>setOpen(o=>!o)}
+            style={{display:'flex',alignItems:'center',gap:6,padding:'6px 12px',background:'transparent',border:'1px solid var(--color-border)',borderRadius:'var(--radius-button)',cursor:'pointer',fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--color-text-primary)',transition:'background 120ms'}}
+            onMouseEnter={e=>e.currentTarget.style.background='var(--color-bg-sidebar)'}
+            onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+            {model.name}
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{transform:open?'rotate(180deg)':'none',transition:'transform 200ms'}}><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          {open && <div style={{position:'absolute',top:'calc(100% + 6px)',left:0,background:'var(--color-surface)',border:'1px solid var(--color-border)',borderRadius:'var(--radius-popover)',boxShadow:'var(--shadow-lg)',padding:6,minWidth:240,zIndex:100,animation:'vcb-fade-in 120ms ease'}}>
+            {MODELS.map(m=>(
+              <button key={m.id} onClick={()=>{ onSelect(m); setOpen(false); }}
+                style={{width:'100%',textAlign:'left',padding:'8px 12px',border:'none',borderRadius:'var(--radius-md)',background:m.id===model.id?'var(--color-interactive-subtle)':'transparent',cursor:'pointer',transition:'background 100ms'}}
+                onMouseEnter={e=>e.currentTarget.style.background=m.id===model.id?'var(--color-interactive-subtle)':'var(--color-bg-sidebar)'}
+                onMouseLeave={e=>e.currentTarget.style.background=m.id===model.id?'var(--color-interactive-subtle)':'transparent'}>
+                <div style={{fontSize:'var(--text-sm)',fontWeight:'var(--weight-medium)',color:'var(--color-text-primary)'}}>{m.name}</div>
+                <div style={{fontSize:'var(--text-xs)',color:'var(--color-text-tertiary)',marginTop:2}}>{m.desc}</div>
+              </button>
+            ))}
+          </div>}
+        </div>
+      );
+    }
+
+    /* ─── Composer ───────────────────────────────────────── */
+    function Composer({ onSend, disabled }) {
+      const [val, setVal] = useState('');
+      const ref = useRef(null);
+      const canSend = val.trim() && !disabled;
+      useEffect(()=>{ const el=ref.current; if(!el) return; el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,200)+'px'; },[val]);
+      const send = () => { const t=val.trim(); if(!t||disabled) return; onSend(t); setVal(''); };
+      return (
+        <div style={{padding:'10px 20px 18px',background:'var(--color-bg)',flexShrink:0}}>
+          <div style={{maxWidth:'var(--content-max-width)',margin:'0 auto',background:'var(--color-surface)',borderRadius:'var(--radius-composer)',border:'1px solid var(--color-border)',boxShadow:'var(--shadow-md)',padding:'14px 16px 10px'}}>
+            <textarea ref={ref} value={val} onChange={e=>setVal(e.target.value)}
+              onKeyDown={e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} }}
+              placeholder="Message Velocity…" disabled={disabled} rows={1}
+              style={{width:'100%',fontFamily:'var(--font-body)',fontSize:'var(--text-base)',color:'var(--color-text-primary)',lineHeight:'var(--leading-relaxed)',background:'transparent',maxHeight:200,overflowY:'auto'}}/>
+            <div style={{display:'flex',alignItems:'center',justifyContent:'space-between',marginTop:8}}>
+              <div style={{display:'flex',gap:4}}>
+                {[
+                  <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>,
+                  <><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></>,
+                ].map((icon,k)=>(
+                  <button key={k} style={{width:30,height:30,borderRadius:'var(--radius-md)',border:'none',background:'transparent',cursor:'pointer',display:'flex',alignItems:'center',justifyContent:'center',color:'var(--color-text-tertiary)',transition:'background 100ms'}}
+                    onMouseEnter={e=>e.currentTarget.style.background='var(--color-bg-sidebar)'}
+                    onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{icon}</svg>
+                  </button>
+                ))}
+              </div>
+              <button onClick={send} disabled={!canSend}
+                style={{width:34,height:34,borderRadius:'var(--radius-button)',border:'none',background:canSend?'var(--color-brand-500)':'var(--color-neutral-300)',cursor:canSend?'pointer':'not-allowed',display:'flex',alignItems:'center',justifyContent:'center',transition:'background 120ms',flexShrink:0}}>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <div style={{textAlign:'center',marginTop:7,fontSize:11,color:'var(--color-text-tertiary)'}}>Velocity can make mistakes. Consider checking important information.</div>
+        </div>
+      );
+    }
+
+    /* ─── Empty state ────────────────────────────────────── */
+    function EmptyState({ onPrompt }) {
+      const prompts = ['Explain quantum entanglement simply','Write a short poem about morning','Help me debug a JavaScript function','What makes a good design system?'];
+      return (
+        <div style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',padding:'40px 24px',textAlign:'center'}}>
+          <LogoMark size={52}/>
+          <h2 style={{fontFamily:'var(--font-display)',fontSize:'var(--text-3xl)',fontWeight:'var(--weight-semibold)',letterSpacing:'-0.02em',color:'var(--color-text-primary)',margin:'20px 0 8px'}}>How can I help you?</h2>
+          <p style={{fontSize:'var(--text-base)',color:'var(--color-text-secondary)',margin:'0 0 28px',maxWidth:380,lineHeight:'var(--leading-relaxed)'}}>Ask me anything — writing, analysis, coding, research, or thinking something through.</p>
+          <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,maxWidth:500}}>
+            {prompts.map((p,i)=>(
+              <button key={i} onClick={()=>onPrompt(p)}
+                style={{textAlign:'left',padding:'12px 16px',background:'var(--color-surface)',border:'1px solid var(--color-border)',borderRadius:'var(--radius-card)',cursor:'pointer',fontSize:'var(--text-sm)',color:'var(--color-text-secondary)',lineHeight:'var(--leading-normal)',transition:'all 120ms'}}
+                onMouseEnter={e=>{e.currentTarget.style.borderColor='var(--color-brand-300)';e.currentTarget.style.color='var(--color-text-primary)';e.currentTarget.style.background='var(--color-brand-50)';}}
+                onMouseLeave={e=>{e.currentTarget.style.borderColor='var(--color-border)';e.currentTarget.style.color='var(--color-text-secondary)';e.currentTarget.style.background='var(--color-surface)';}}>
+                {p}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    /* ─── App ────────────────────────────────────────────── */
+    function App() {
+      const load = key => { try { return JSON.parse(localStorage.getItem(key)); } catch(e) { return null; } };
+      const [convos, setConvos] = useState(() => load('vcb-convos') || SAMPLE_CONVOS);
+      const [activeId, setActiveId] = useState(() => load('vcb-active') || 'c1');
+      const [model, setModel] = useState(MODELS[0]);
+      const [streaming, setStreaming] = useState(false);
+      const threadRef = useRef(null);
+
+      useEffect(() => { localStorage.setItem('vcb-convos', JSON.stringify(convos)); }, [convos]);
+      useEffect(() => { localStorage.setItem('vcb-active', JSON.stringify(activeId)); }, [activeId]);
+
+      const activeConvo = convos.find(c=>c.id===activeId)||null;
+      const scrollBottom = () => { if(threadRef.current) threadRef.current.scrollTop=threadRef.current.scrollHeight; };
+      useEffect(()=>{ setTimeout(scrollBottom,60); },[activeId]);
+      useEffect(()=>{ scrollBottom(); },[convos]);
+
+      const handleSend = useCallback((text) => {
+        if (streaming) return;
+        const userMsg = { id:`u${Date.now()}`, role:'user', content:text };
+        const aiId = `a${Date.now()}`;
+        const aiMsg = { id:aiId, role:'assistant', content:'' };
+        const full = getAIResponse(text);
+
+        setConvos(prev => {
+          const existing = prev.find(c=>c.id===activeId);
+          if (existing && existing.messages.length > 0) {
+            return prev.map(c=>c.id===activeId ? {...c,messages:[...c.messages,userMsg,aiMsg],ts:Date.now()} : c);
+          }
+          const title = text.length>42 ? text.slice(0,40)+'…' : text;
+          if (!existing) return [{id:activeId,title,ts:Date.now(),messages:[userMsg,aiMsg]},...prev];
+          return prev.map(c=>c.id===activeId ? {...c,title,messages:[userMsg,aiMsg],ts:Date.now()} : c);
+        });
+
+        setStreaming(true);
+        let i=0;
+        const tick = () => {
+          if (i>=full.length) { setStreaming(false); return; }
+          i = Math.min(i + Math.floor(Math.random()*3)+1, full.length);
+          const partial = full.slice(0,i);
+          setConvos(prev=>prev.map(c=>c.id===activeId ? {...c,messages:c.messages.map(m=>m.id===aiId?{...m,content:partial}:m)} : c));
+          setTimeout(tick, 13+Math.random()*9);
+        };
+        setTimeout(()=>{ scrollBottom(); tick(); }, 280);
+      }, [activeId, streaming]);
+
+      const handleNew = useCallback(() => {
+        const id=`c${Date.now()}`;
+        setConvos(prev=>[{id,title:'New conversation',ts:Date.now(),messages:[]},...prev]);
+        setActiveId(id);
+      },[]);
+
+      return (
+        <div style={{display:'flex',height:'100vh',overflow:'hidden'}}>
+          <Sidebar convos={convos} activeId={activeId} onSelect={setActiveId} onNew={handleNew}/>
+          <div style={{flex:1,display:'flex',flexDirection:'column',overflow:'hidden',minWidth:0}}>
+            <div style={{height:52,borderBottom:'1px solid var(--color-border)',display:'flex',alignItems:'center',padding:'0 20px',gap:12,flexShrink:0,background:'var(--color-bg)'}}>
+              <ModelSelector model={model} onSelect={setModel}/>
+            </div>
+            <div ref={threadRef} style={{flex:1,overflowY:'auto',padding:'28px 24px 0'}}>
+              {!activeConvo||activeConvo.messages.length===0
+                ? <EmptyState onPrompt={handleSend}/>
+                : <div style={{maxWidth:'var(--content-max-width)',margin:'0 auto',paddingBottom:20}}>
+                    {activeConvo.messages.map((msg,idx)=>{
+                      const isLast = idx===activeConvo.messages.length-1;
+                      return <Message key={msg.id} msg={msg} streaming={streaming&&isLast&&msg.role==='assistant'}/>;
+                    })}
+                  </div>
+              }
+            </div>
+            <Composer onSend={handleSend} disabled={streaming}/>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+  </script>
+</body>
+</html>

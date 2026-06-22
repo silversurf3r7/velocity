@@ -1,0 +1,114 @@
+<!-- @dsCard group="Components" viewport="700x530" name="Core Components" subtitle="Button · Input · Badge · Avatar · Switch" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../../styles.css">
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+  <script src="../../_ds_bundle.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font-body); background: var(--color-bg); }
+    .sec { margin-bottom: 20px; }
+    .lbl { font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); letter-spacing: .07em; text-transform: uppercase; margin-bottom: 10px; }
+    .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { Button, Input, Badge, Avatar, Switch } = window.VelocityDesignSystem_59a5b1;
+    const { useState } = React;
+
+    const SendIcon = () => (
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M22 2L11 13"/><path d="M22 2L15 22L11 13L2 9L22 2Z"/>
+      </svg>
+    );
+
+    function Demo() {
+      const [sw, setSw] = useState(true);
+      return (
+        <div style={{ padding: '22px 24px' }}>
+
+          <div className="sec">
+            <div className="lbl">Buttons — Variants</div>
+            <div className="row">
+              <Button variant="primary">Primary</Button>
+              <Button variant="secondary">Secondary</Button>
+              <Button variant="ghost">Ghost</Button>
+              <Button variant="brand-ghost">Brand ghost</Button>
+              <Button variant="destructive">Destructive</Button>
+            </div>
+          </div>
+
+          <div className="sec">
+            <div className="lbl">Buttons — Sizes & States</div>
+            <div className="row">
+              <Button variant="primary" size="sm">Small</Button>
+              <Button variant="primary" size="md">Medium</Button>
+              <Button variant="primary" size="lg">Large</Button>
+              <Button variant="primary" iconLeft={<SendIcon />}>With icon</Button>
+              <Button variant="primary" loading>Loading</Button>
+              <Button variant="secondary" disabled>Disabled</Button>
+            </div>
+          </div>
+
+          <div className="sec">
+            <div className="lbl">Badges</div>
+            <div className="row" style={{ gap: 6 }}>
+              <Badge>Default</Badge>
+              <Badge variant="brand">Brand</Badge>
+              <Badge variant="brand-fill">Velocity 3.5</Badge>
+              <Badge variant="success" dot>Healthy</Badge>
+              <Badge variant="error" dot>Error</Badge>
+              <Badge variant="warning" dot>Warning</Badge>
+              <Badge variant="info">Info</Badge>
+              <Badge variant="outline">Beta</Badge>
+              <Badge size="sm">sm</Badge>
+              <Badge size="lg">lg</Badge>
+            </div>
+          </div>
+
+          <div className="sec">
+            <div className="lbl">Avatars — AI & Human</div>
+            <div className="row" style={{ gap: 10 }}>
+              <Avatar isAI size="xs" /><Avatar isAI size="sm" /><Avatar isAI size="md" /><Avatar isAI size="lg" /><Avatar isAI size="xl" />
+              <div style={{ width: 1, height: 44, background: 'var(--color-border)' }} />
+              <Avatar name="Sarah Chen" size="sm" />
+              <Avatar name="Marco V" size="md" />
+              <Avatar name="Alex Kim" size="lg" />
+            </div>
+          </div>
+
+          <div className="sec">
+            <div className="lbl">Inputs</div>
+            <div className="row" style={{ alignItems: 'flex-start', gap: 12 }}>
+              <Input placeholder="Search conversations…" style={{ width: 190 }} />
+              <Input prefix="$" placeholder="0.00" size="sm" style={{ width: 120 }} />
+              <Input placeholder="user@email.com" error="Email already taken" style={{ width: 200 }} />
+              <Input placeholder="Disabled" disabled style={{ width: 150 }} />
+            </div>
+          </div>
+
+          <div className="sec" style={{ marginBottom: 0 }}>
+            <div className="lbl">Switches</div>
+            <div className="row" style={{ gap: 20 }}>
+              <Switch checked={false} onChange={() => {}} label="Off" />
+              <Switch checked={sw} onChange={setSw} label="On" />
+              <Switch checked size="sm" label="Small" />
+              <Switch checked size="lg" label="Large" />
+              <Switch checked disabled label="Disabled" />
+            </div>
+          </div>
+
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+  </script>
+</body>
+</html>

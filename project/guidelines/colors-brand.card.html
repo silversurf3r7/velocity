@@ -1,0 +1,37 @@
+<!-- @dsCard group="Colors" viewport="700x160" name="Brand" subtitle="Copper-orange primary scale — 50 through 900" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 20px 24px; background: var(--color-bg); font-family: var(--font-body); }
+    .row { display: flex; gap: 4px; }
+    .swatch { flex: 1; height: 72px; border-radius: 6px; }
+    .labels { display: flex; gap: 4px; margin-top: 8px; }
+    .lbl { flex: 1; font-size: 10px; color: var(--color-text-tertiary); text-align: center; font-family: var(--font-mono); }
+    .primary { outline: 2.5px solid var(--color-neutral-950); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <div class="swatch" style="background:var(--color-brand-50)"></div>
+    <div class="swatch" style="background:var(--color-brand-100)"></div>
+    <div class="swatch" style="background:var(--color-brand-200)"></div>
+    <div class="swatch" style="background:var(--color-brand-300)"></div>
+    <div class="swatch" style="background:var(--color-brand-400)"></div>
+    <div class="swatch primary" style="background:var(--color-brand-500)"></div>
+    <div class="swatch" style="background:var(--color-brand-600)"></div>
+    <div class="swatch" style="background:var(--color-brand-700)"></div>
+    <div class="swatch" style="background:var(--color-brand-800)"></div>
+    <div class="swatch" style="background:var(--color-brand-900)"></div>
+  </div>
+  <div class="labels">
+    <div class="lbl">50</div><div class="lbl">100</div><div class="lbl">200</div>
+    <div class="lbl">300</div><div class="lbl">400</div><div class="lbl">500 ●</div>
+    <div class="lbl">600</div><div class="lbl">700</div><div class="lbl">800</div>
+    <div class="lbl">900</div>
+  </div>
+</body>
+</html>

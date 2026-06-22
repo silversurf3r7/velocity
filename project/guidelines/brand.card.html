@@ -1,0 +1,52 @@
+<!-- @dsCard group="Brand" viewport="700x200" name="Logo & Mark" subtitle="Velocity logomark, wordmark, and color usage" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="stylesheet" href="../styles.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: var(--color-bg); font-family: var(--font-body); }
+    .row { display: flex; gap: 32px; align-items: center; }
+    .item { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+    .cap  { font-size: 10px; font-family: var(--font-mono); color: var(--color-text-tertiary); }
+    .dark { background: var(--color-neutral-950); border-radius: 10px; padding: 16px 20px; display:flex; gap:12px; align-items:center; }
+  </style>
+</head>
+<body>
+  <div class="row">
+    <!-- Mark only, large -->
+    <div class="item">
+      <svg width="64" height="64" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#D97757"/><path d="M12.5 13L19.5 27.5L26.5 13" stroke="white" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="cap">Mark — 64px</div>
+    </div>
+    <!-- Mark + wordmark, light -->
+    <div class="item">
+      <div style="display:flex;align-items:center;gap:12px">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#D97757"/><path d="M12.5 13L19.5 27.5L26.5 13" stroke="white" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span style="font-family:var(--font-display);font-size:24px;font-weight:500;letter-spacing:-0.02em;color:var(--color-text-primary)">Velocity</span>
+      </div>
+      <div class="cap">Wordmark — light bg</div>
+    </div>
+    <!-- Wordmark, dark bg -->
+    <div class="item">
+      <div class="dark">
+        <svg width="32" height="32" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#D97757"/><path d="M12.5 13L19.5 27.5L26.5 13" stroke="white" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span style="font-family:var(--font-display);font-size:20px;font-weight:500;letter-spacing:-0.02em;color:#F2EDE6">Velocity</span>
+      </div>
+      <div class="cap">Wordmark — dark bg</div>
+    </div>
+    <!-- Color swatch -->
+    <div class="item">
+      <div style="display:flex;gap:8px">
+        <div style="width:44px;height:44px;border-radius:50%;background:#D97757"></div>
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:2px">
+          <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">#D97757</div>
+          <div style="font-size:10px;font-family:var(--font-mono);color:var(--color-text-tertiary)">--color-brand-500</div>
+        </div>
+      </div>
+      <div class="cap">Primary brand color</div>
+    </div>
+  </div>
+</body>
+</html>
